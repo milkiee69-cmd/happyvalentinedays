@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine Wonderland 💖</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700&family=Pacifico&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --pink-soft: #ffcad4;
+            --pink-bright: #ff8fa3;
+            --peach: #fbc4ab;
+            --cream: #fdf0d5;
+            --purple-soft: #cdb4db;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--cream);
+            overflow-x: hidden;
+            margin: 0;
+            color: #5d5d5d;
+        }
+
+        .font-pacifico { font-family: 'Pacifico', cursive; }
+        .font-baloo { font-family: 'Baloo 2', cursive; }
+
+        /* Background Animasi Hati */
+        .heart-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-heart {
+            position: absolute;
+            color: var(--pink-bright);
+            opacity: 0.6;
+            animation: float 6s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Tombol Animasi */
+        .btn-bounce {
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .btn-bounce:active {
+            transform: scale(0.9);
+        }
+        .btn-bounce:hover {
+            transform: scale(1.1);
+        }
+
+        /* Editable Hint */
+        .editable:hover {
+            outline: 2px dashed var(--pink-bright);
+            cursor: text;
+        }
+
+        /* Game Styles */
+        #game-canvas {
+            background: linear-gradient(to bottom, var(--pink-soft), var(--cream));
+            border: 4px solid var(--pink-bright);
+            border-radius: 20px;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .hidden { display: none; }
+
+        /* Sparkle Effect */
+        .sparkle {
+            position: absolute;
+            pointer-events: none;
+            background: white;
+            border-radius: 50%;
+            animation: sparkle-anim 0.8s linear forwards;
+        }
+        @keyframes sparkle-anim {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        
+        /* Chibi Bear Style */
+        .bear-container {
+            filter: drop-shadow(0 10px 15px rgba(255, 143, 163, 0.3));
+            animation: bob 3s ease-in-out infinite;
+        }
+        @keyframes bob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Entrance Animation */
+        .fade-in {
+            animation: fadeIn 1.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body onload="startEverything()">
+
+    <!-- Background Hati -->
+    <div class="heart-bg" id="heart-container"></div>
+
+    <!-- Halaman Utama -->
+    <section id="landing-page" class="min-h-screen flex flex-col items-center justify-center p-6 text-center fade-in">
+        <div class="relative mb-8">
+            <h1 contenteditable="true" class="editable font-pacifico text-5xl md:text-7xl text-[#ff4d6d] drop-shadow-lg mb-4 outline-none">Happy Valentine’s Day 💖</h1>
+            <p contenteditable="true" class="editable font-baloo text-xl md:text-2xl text-[#8e7dbe] outline-none">Klik teks ini untuk ganti ucapanmu!</p>
+        </div>
+
+        <!-- Karakter Beruang Chibi (SVG) -->
+        <div class="bear-container w-64 h-64 md:w-80 md:h-80 mb-10 flex items-center justify-center">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <!-- Telinga -->
+                <circle cx="60" cy="60" r="25" fill="#b08968" />
+                <circle cx="140" cy="60" r="25" fill="#b08968" />
+                <circle cx="60" cy="60" r="15" fill="#e6ccb2" />
+                <circle cx="140" cy="60" r="15" fill="#e6ccb2" />
+                <!-- Kepala -->
+                <circle cx="100" cy="100" r="70" fill="#b08968" />
+                <!-- Wajah -->
+                <ellipse cx="100" cy="120" rx="35" ry="25" fill="#e6ccb2" />
+                <!-- Mata -->
+                <circle cx="75" cy="95" r="6" fill="#333" />
+                <circle cx="125" cy="95" r="6" fill="#333" />
+                <!-- Hidung -->
+                <path d="M95 115 Q100 110 105 115" stroke="#333" stroke-width="3" fill="none" />
+                <!-- Pipi Merah -->
+                <circle cx="65" cy="115" r="8" fill="#ffb3c1" opacity="0.6" />
+                <circle cx="135" cy="115" r="8" fill="#ffb3c1" opacity="0.6" />
+                <!-- Hati yang dipegang -->
+                <path d="M100 130 L115 145 L100 160 L85 145 Z" fill="#ff4d6d" />
+                <circle cx="92" cy="138" r="10" fill="#ff4d6d" />
+                <circle cx="108" cy="138" r="10" fill="#ff4d6d" />
+            </svg>
+        </div>
+
+        <button onclick="showGame()" class="btn-bounce bg-[#ff8fa3] text-white font-baloo text-2xl px-12 py-4 rounded-full shadow-lg hover:bg-[#ff4d6d] transition-all">
+            Main Yuk 💌
+        </button>
+        <p class="text-xs text-pink-400 mt-4 italic">*Teks judul bisa kamu edit langsung!</p>
+    </section>
+
+    <!-- Halaman Game -->
+    <section id="game-page" class="min-h-screen hidden flex flex-col items-center justify-center p-4">
+        <div class="bg-white/80 backdrop-blur-md p-6 rounded-3xl shadow-2xl w-full max-w-2xl text-center">
+            <h2 class="font-pacifico text-3xl text-[#ff4d6d] mb-2">Tangkap Hati 💘</h2>
+            <p class="mb-4 text-sm font-semibold">Skor: <span id="score">0</span> | Waktu: <span id="timer">20</span>s</p>
+            
+            <div class="relative w-full aspect-square md:aspect-video overflow-hidden" id="game-container">
+                <canvas id="game-canvas"></canvas>
+            </div>
+
+            <div class="mt-6 flex justify-center gap-4">
+                <button onclick="backToHome()" class="text-sm underline">Kembali</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal Menang -->
+    <div id="win-modal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl transform scale-110 transition-transform">
+            <div class="text-6xl mb-4">🥳</div>
+            <h3 class="font-pacifico text-3xl text-[#ff4d6d] mb-2">Hebat Banget!</h3>
+            <p id="win-message" class="mb-6 font-baloo text-lg text-gray-600"></p>
+            <button onclick="showMessagePage()" class="btn-bounce bg-[#cdb4db] text-white px-8 py-3 rounded-full font-bold w-full">Buka Surat Cinta 💌</button>
+        </div>
+    </div>
+
+    <!-- Halaman Pesan Spesial -->
+    <section id="message-page" class="min-h-screen hidden flex flex-col items-center justify-center p-6 text-center">
+        <div class="bg-white/90 p-10 rounded-3xl shadow-2xl max-w-xl w-full relative overflow-hidden">
+            <div class="absolute -top-10 -right-10 w-32 h-32 bg-pink-100 rounded-full blur-2xl"></div>
+            <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-purple-100 rounded-full blur-2xl"></div>
+            
+            <h2 class="font-pacifico text-4xl text-[#ff4d6d] mb-6">Pesan Untukmu...</h2>
+            
+            <div contenteditable="true" id="typing-container" class="editable font-baloo text-xl md:text-2xl leading-relaxed text-gray-700 min-h-[150px] outline-none p-4 border-2 border-transparent hover:border-pink-200 rounded-xl">
+            </div>
+
+            <button onclick="backToHome()" class="mt-10 btn-bounce bg-[#ffcad4] text-[#ff4d6d] px-6 py-2 rounded-full text-sm font-bold">Ulangi Kebahagiaan ✨</button>
+        </div>
+    </section>
+
+    <script>
+        function startEverything() {
+            setInterval(createHearts, 500);
+        }
+
+        function createHearts() {
+            const container = document.getElementById('heart-container');
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = Math.random() * (30 - 15) + 15 + 'px';
+            heart.style.animationDuration = Math.random() * (8 - 4) + 4 + 's';
+            container.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 8000);
+        }
+
+        function showGame() {
+            document.getElementById('landing-page').classList.add('hidden');
+            document.getElementById('game-page').classList.remove('hidden');
+            initGame();
+        }
+
+        function backToHome() {
+            location.reload(); 
+        }
+
+        let score = 0;
+        let timeLeft = 20;
+        let gameActive = false;
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        let heartsArr = [];
+
+        function initGame() {
+            const container = document.getElementById('game-container');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            score = 0;
+            timeLeft = 20;
+            gameActive = true;
+            heartsArr = [];
+            updateStats();
+            requestAnimationFrame(gameLoop);
+            
+            const timerInterval = setInterval(() => {
+                if (!gameActive) {
+                    clearInterval(timerInterval);
+                    return;
+                }
+                timeLeft--;
+                updateStats();
+                if (timeLeft <= 0) {
+                    endGame();
+                    clearInterval(timerInterval);
+                }
+            }, 1000);
+        }
+
+        function updateStats() {
+            document.getElementById('score').innerText = score;
+            document.getElementById('timer').innerText = timeLeft;
+        }
+
+        class HeartObj {
+            constructor() {
+                this.x = Math.random() * (canvas.width - 40) + 20;
+                this.y = canvas.height + 20;
+                this.size = Math.random() * 20 + 20;
+                this.speed = Math.random() * 3 + 2;
+                this.color = `hsl(${Math.random() * 30 + 340}, 100%, 75%)`;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.font = `${this.size}px Arial`;
+                ctx.fillText('❤️', this.x, this.y);
+            }
+            update() {
+                this.y -= this.speed;
+            }
+        }
+
+        function gameLoop() {
+            if (!gameActive) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (Math.random() < 0.05) {
+                heartsArr.push(new HeartObj());
+            }
+
+            heartsArr.forEach((heart, index) => {
+                heart.update();
+                heart.draw();
+                if (heart.y < -50) heartsArr.splice(index, 1);
+            });
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        canvas.addEventListener('mousedown', handleInput);
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            handleInput(e.touches[0]);
+        });
+
+        function handleInput(e) {
+            if (!gameActive) return;
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+
+            heartsArr.forEach((heart, index) => {
+                // Estimasi hit box
+                const dist = Math.hypot(mouseX - (heart.x + heart.size/2), mouseY - (heart.y - heart.size/2));
+                if (dist < heart.size) {
+                    heartsArr.splice(index, 1);
+                    score++;
+                    updateStats();
+                    createSparkle(e.clientX, e.clientY);
+                }
+            });
+        }
+
+        function createSparkle(x, y) {
+            for (let i = 0; i < 5; i++) {
+                const s = document.createElement('div');
+                s.className = 'sparkle';
+                s.style.left = x + 'px';
+                s.style.top = y + 'px';
+                s.style.width = s.style.height = Math.random() * 10 + 5 + 'px';
+                document.body.appendChild(s);
+                setTimeout(() => s.remove(), 800);
+            }
+        }
+
+        function endGame() {
+            gameActive = false;
+            document.getElementById('win-modal').classList.remove('hidden');
+            let msg = score > 15 ? `Wah, dapet ${score} hati! Kamu emang jagoan cinta!` : `${score} hati terkumpul! Kamu imut banget pas lagi serius!`;
+            document.getElementById('win-message').innerText = msg;
+        }
+
+        function showMessagePage() {
+            document.getElementById('win-modal').classList.add('hidden');
+            document.getElementById('game-page').classList.add('hidden');
+            document.getElementById('message-page').classList.remove('hidden');
+            
+            const fullText = "Halo sayang! 💖\n\nTerima kasih sudah mainin game-nya ya! Aku cuma mau bilang kalau kamu itu lebih manis dari cokelat manapun. Semoga hari-harimu selalu dipenuhi kebahagiaan. Jangan lupa kalau kamu sangat berharga! \n\nI love you! ✨🌙\n\n(Klik di sini untuk ganti pesan ini dengan ketikanmu sendiri!)";
+            const container = document.getElementById('typing-container');
+            let i = 0;
+
+            function typeWriter() {
+                if (i < fullText.length) {
+                    container.innerHTML += fullText.charAt(i) === "\n" ? "<br>" : fullText.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, 40);
+                }
+            }
+            container.innerHTML = "";
+            typeWriter();
+        }
+    </script>
+</body>
+</html>
